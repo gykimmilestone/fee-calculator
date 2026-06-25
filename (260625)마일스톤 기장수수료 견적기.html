@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회계법인 마일스톤 기장수수료 견적 계산기</title>
+    <style>
+        :root {
+            --primary-color: #FF5A00;
+            --primary-hover: #e65200;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text-main);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--primary-color);
+            margin-top: 30px;
+        }
+        
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.2s;
+            color: var(--text-main);
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.1);
+        }
+
+        .unit-hint {
+            font-size: 13px;
+            color: var(--primary-color);
+            margin-top: 6px;
+            text-align: right;
+            min-height: 18px;
+            font-weight: 500;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .radio-btn {
+            flex: 1;
+            text-align: center;
+        }
+
+        .radio-btn input {
+            display: none;
+        }
+
+        .radio-btn label {
+            display: block;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            background: #fff;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .radio-btn input:checked + label {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .info-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .info-box ul {
+            margin: 0 0 15px 0;
+            padding-left: 20px;
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .info-box .notice {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: #dc2626;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .result-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-row .label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .result-row .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .result-row.highlight {
+            background-color: #fff3ec;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #ffccb3;
+            margin: 8px 0;
+        }
+
+        .result-row.highlight .label {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .result-row.highlight .value {
+            color: var(--primary-color);
+            font-size: 22px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        /* 테이블 스타일 */
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: center;
+            min-width: 500px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        td {
+            color: var(--text-main);
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 15px 0 8px 0;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="로고-검정-좌측.png" alt="마일스톤 회계법인 로고" style="height: 60px;">
+    </div>
+    <h1>기장수수료 견적 계산기</h1>
+    
+    <div class="info-box">
+        <h4>[기본 업무 범위]</h4>
+        <ul>
+    
+    <div class="info-box">
+        <h4>[기본 업무 범위]</h4>
+        <ul>
+    <div class="info-box">
+        <h4>[기본 업무 범위]</h4>
+        <ul>
+            <li>매월 원천세 및 4대보험 신고</li>
+            <li>분기별 부가세 신고</li>
+            <li>연 1회 재무제표 작성</li>
+        </ul>
+        <p class="notice">※ 법인세/소득세 신고 시 연 1회 <strong>별도의 세무조정수수료</strong>가 청구됩니다.</p>
+        <p class="notice">※ 본 계산기는 예상 견적이며, 실제 회사 상황 및 업무 난이도에 따라 상담 시 수수료가 <strong>할인 또는 할증</strong>될 수 있습니다.</p>
+    </div>
+
+    <div class="section-title">01. 고객 유형 선택</div>
+    <div class="radio-group">
+        <div class="radio-btn">
+            <input type="radio" id="type_corp" name="company_type" value="corporate" checked onchange="calculate()">
+            <label for="type_corp">법인 사업자</label>
+        </div>
+        <div class="radio-btn">
+            <input type="radio" id="type_indiv" name="company_type" value="individual" onchange="calculate()">
+            <label for="type_indiv">개인 사업자</label>
+        </div>
+    </div>
+
+    <div class="section-title">02. 재무 정보 입력 (최근결산일 기준)</div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label for="revenue">매출액 (원)</label>
+            <input type="text" id="revenue" placeholder="예: 500,000,000" oninput="formatNumberInput(this); updateHint('revenue'); calculate();">
+            <div class="unit-hint" id="revenue_hint">0원</div>
+        </div>
+        <div class="form-group">
+            <label for="cogs">매출원가 (원)</label>
+            <input type="text" id="cogs" placeholder="예: 200,000,000" oninput="formatNumberInput(this); updateHint('cogs'); calculate();">
+            <div class="unit-hint" id="cogs_hint">0원</div>
+        </div>
+    </div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label for="sgna">판매비와 관리비 (원)</label>
+            <input type="text" id="sgna" placeholder="예: 150,000,000" oninput="formatNumberInput(this); updateHint('sgna'); calculate();">
+            <div class="unit-hint" id="sgna_hint">0원</div>
+        </div>
+        <div class="form-group">
+            <label for="employees">직원 수 (명)</label>
+            <input type="text" id="employees" placeholder="연말정산 대상 인원" oninput="formatNumberInput(this); calculate();">
+            <div class="unit-hint" style="color:var(--text-muted);">연말정산 비용 계산용</div>
+        </div>
+    </div>
+
+    <div class="section-title">03. 추가 옵션</div>
+    <div class="form-group">
+        <label for="closing_freq">결산 빈도</label>
+        <select id="closing_freq" onchange="calculate()">
+            <option value="none">연 1회 결산 (기본)</option>
+            <option value="half">반기 결산 (+20% 할증)</option>
+            <option value="quarter">분기 결산 (+40% 할증)</option>
+            <option value="month">월 결산 (+100% 할증)</option>
+        </select>
+    </div>
+
+    <div class="section-title">04. 예상 수수료 결과</div>
+    <div class="result-box">
+        <div class="result-row">
+            <div class="label">수수료 산정 기준금액 (*)</div>
+            <div class="value" id="res_base_amount">0원</div>
+        </div>
+        <div class="result-row highlight">
+            <div class="label">월 기장수수료 (부가세 별도)</div>
+            <div class="value" id="res_monthly_fee">0원</div>
+        </div>
+        <div class="result-row highlight">
+            <div class="label">예상 세무조정수수료 (연 1회, 만원 미만 절사)</div>
+            <div class="value" id="res_tax_fee">0원</div>
+        </div>
+        <div class="result-row">
+            <div class="label">직원 연말정산 비용 (연 1회)</div>
+            <div class="value" id="res_yearend_fee">0원</div>
+        </div>
+    </div>
+    
+    <div class="info-text">
+        * 기준금액 : 매출액과 영업비용(매출원가 + 판매비와관리비) 중 큰 금액을 기준으로 합니다.<br>
+        * '별도 협의' 구간의 경우 정확한 수수료 조율을 위해 상담이 필요합니다.
+    </div>
+
+    <div class="section-title">05. 참조 (전체 수수료 테이블)</div>
+    
+    <div class="table-title">■ 기장수수료표 (월별)</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>기준금액</th>
+                    <th>개인 사업자</th>
+                    <th>법인 사업자</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>3억 미만</td><td>100,000 원</td><td>150,000 원</td></tr>
+                <tr><td>5억 미만</td><td>120,000 원</td><td>200,000 원</td></tr>
+                <tr><td>10억 미만</td><td>150,000 원</td><td>250,000 원</td></tr>
+                <tr><td>20억 미만</td><td>200,000 원</td><td>300,000 원</td></tr>
+                <tr><td>30억 미만</td><td>250,000 원</td><td>350,000 원</td></tr>
+                <tr><td>40억 미만</td><td>300,000 원</td><td>400,000 원</td></tr>
+                <tr><td>50억 미만</td><td>350,000 원</td><td>500,000 원</td></tr>
+                <tr><td>70억 미만</td><td>400,000 원</td><td>650,000 원</td></tr>
+                <tr><td>100억 미만</td><td>500,000 원</td><td>800,000 원</td></tr>
+                <tr><td>100억 이상</td><td>별도 협의</td><td>별도 협의</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-title">■ 세무조정수수료표 (연 1회)</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>기준금액</th>
+                    <th>개인 사업자 (종합소득세)</th>
+                    <th>법인 사업자 (법인세)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1억 미만</td><td>300,000 원</td><td>400,000 원</td></tr>
+                <tr><td>3억 미만</td><td>30만 + 1억 초과분의 0.20%</td><td>40만 + 1억 초과분의 0.20%</td></tr>
+                <tr><td>5억 미만</td><td>70만 + 3억 초과분의 0.12%</td><td>80만 + 3억 초과분의 0.15%</td></tr>
+                <tr><td>10억 미만</td><td>94만 + 5억 초과분의 0.10%</td><td>110만 + 5억 초과분의 0.12%</td></tr>
+                <tr><td>30억 미만</td><td>144만 + 10억 초과분의 0.06%</td><td>170만 + 10억 초과분의 0.10%</td></tr>
+                <tr><td>50억 미만</td><td>264만 + 30억 초과분의 0.03%</td><td>370만 + 30억 초과분의 0.07%</td></tr>
+                <tr><td>100억 미만</td><td>별도 협의 (기본 324만~)</td><td>510만 + 50억 초과분의 0.04%</td></tr>
+                <tr><td>300억 미만</td><td>별도 협의</td><td>710만 + 100억 초과분의 0.02%</td></tr>
+                <tr><td>500억 미만</td><td>별도 협의</td><td>1,110만 + 300억 초과분의 0.01%</td></tr>
+                <tr><td>500억 이상</td><td>별도 협의</td><td>별도 협의</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 숫자 입력 시 천단위 콤마 자동 생성
+    function formatNumberInput(input) {
+        let val = input.value.replace(/[^0-9]/g, '');
+        if (val) {
+            input.value = parseInt(val, 10).toLocaleString('ko-KR');
+        } else {
+            input.value = '';
+        }
+    }
+
+    // 콤마 제거 후 숫자로 파싱
+    function parseNumber(val) {
+        if (!val) return 0;
+        return parseFloat(val.replace(/,/g, '')) || 0;
+    }
+
+    // 숫자를 한글 금액 단위로 변환해주는 함수 (예: 500000000 -> 5억 원)
+    function formatKoreanAmount(num) {
+        if (!num || isNaN(num) || num <= 0) return "0원";
+        
+        let result = "";
+        const eok = Math.floor(num / 100000000);
+        const man = Math.floor((num % 100000000) / 10000);
+        const won = num % 10000;
+
+        if (eok > 0) result += eok + "억 ";
+        if (man > 0) result += man + "만 ";
+        if (won > 0 && eok === 0 && man === 0) result += won; // 만원 미만 단위 처리
+        
+        return result.trim() + "원";
+    }
+
+    // 입력창 하단에 실시간으로 억/만 단위 가이드 표시
+    function updateHint(id) {
+        const val = parseNumber(document.getElementById(id).value);
+        document.getElementById(id + '_hint').innerText = formatKoreanAmount(val);
+    }
+
+    function calculate() {
+        // 1. 값 가져오기 (콤마 제거된 숫자)
+        const isCorp = document.getElementById('type_corp').checked;
+        const revenue = parseNumber(document.getElementById('revenue').value);
+        const cogs = parseNumber(document.getElementById('cogs').value);
+        const sgna = parseNumber(document.getElementById('sgna').value);
+        const employees = parseNumber(document.getElementById('employees').value);
+        const closingFreq = document.getElementById('closing_freq').value;
+
+        // 2. 기준금액 계산: Max(매출액, 매출원가 + 판관비)
+        const opExpense = cogs + sgna;
+        const baseAmount = Math.max(revenue, opExpense);
+        document.getElementById('res_base_amount').innerText = formatKoreanAmount(baseAmount) + ` (${baseAmount.toLocaleString()}원)`;
+
+        // 3. 기장 수수료 계산
+        let baseMonthlyFee = 0;
+        let isMonthlyNegotiable = false;
+
+        if (isCorp) { // 법인 기장료
+            if (baseAmount < 300000000) baseMonthlyFee = 150000;
+            else if (baseAmount < 500000000) baseMonthlyFee = 200000;
+            else if (baseAmount < 1000000000) baseMonthlyFee = 250000;
+            else if (baseAmount < 2000000000) baseMonthlyFee = 300000;
+            else if (baseAmount < 3000000000) baseMonthlyFee = 350000;
+            else if (baseAmount < 4000000000) baseMonthlyFee = 400000;
+            else if (baseAmount < 5000000000) baseMonthlyFee = 500000;
+            else if (baseAmount < 7000000000) baseMonthlyFee = 650000;
+            else if (baseAmount < 10000000000) baseMonthlyFee = 800000;
+            else isMonthlyNegotiable = true;
+        } else { // 개인 기장료
+            if (baseAmount < 300000000) baseMonthlyFee = 100000;
+            else if (baseAmount < 500000000) baseMonthlyFee = 120000;
+            else if (baseAmount < 1000000000) baseMonthlyFee = 150000;
+            else if (baseAmount < 2000000000) baseMonthlyFee = 200000;
+            else if (baseAmount < 3000000000) baseMonthlyFee = 250000;
+            else if (baseAmount < 4000000000) baseMonthlyFee = 300000;
+            else if (baseAmount < 5000000000) baseMonthlyFee = 350000;
+            else if (baseAmount < 7000000000) baseMonthlyFee = 400000;
+            else if (baseAmount < 10000000000) baseMonthlyFee = 500000;
+            else isMonthlyNegotiable = true;
+        }
+
+        // 결산 빈도 할증 적용
+        let premiumRate = 0;
+        if (closingFreq === 'half') premiumRate = 0.20;
+        else if (closingFreq === 'quarter') premiumRate = 0.40;
+        else if (closingFreq === 'month') premiumRate = 1.00;
+
+        let finalMonthlyFee = baseMonthlyFee * (1 + premiumRate);
+
+        if (isMonthlyNegotiable || baseAmount === 0) {
+            document.getElementById('res_monthly_fee').innerText = baseAmount === 0 ? "0원" : "별도 협의";
+        } else {
+            document.getElementById('res_monthly_fee').innerText = finalMonthlyFee.toLocaleString() + " 원";
+        }
+
+        // 4. 세무조정수수료 계산
+        let taxFee = 0;
+        let isTaxNegotiable = false;
+
+        if (isCorp) { // 법인세 신고 조정료
+            if (baseAmount < 100000000) taxFee = 400000;
+            else if (baseAmount < 300000000) taxFee = 400000 + (baseAmount - 100000000) * 0.0020;
+            else if (baseAmount < 500000000) taxFee = 800000 + (baseAmount - 300000000) * 0.0015;
+            else if (baseAmount < 1000000000) taxFee = 1100000 + (baseAmount - 500000000) * 0.0012;
+            else if (baseAmount < 3000000000) taxFee = 1700000 + (baseAmount - 1000000000) * 0.0010;
+            else if (baseAmount < 5000000000) taxFee = 3700000 + (baseAmount - 3000000000) * 0.0007;
+            else if (baseAmount < 10000000000) taxFee = 5100000 + (baseAmount - 5000000000) * 0.0004;
+            else if (baseAmount < 30000000000) taxFee = 7100000 + (baseAmount - 10000000000) * 0.0002;
+            else if (baseAmount < 50000000000) taxFee = 11100000 + (baseAmount - 30000000000) * 0.0001;
+            else {
+                taxFee = 13100000;
+                isTaxNegotiable = true;
+            }
+        } else { // 개인 종합소득세 신고 조정료
+            if (baseAmount < 100000000) taxFee = 300000;
+            else if (baseAmount < 300000000) taxFee = 300000 + (baseAmount - 100000000) * 0.0020;
+            else if (baseAmount < 500000000) taxFee = 700000 + (baseAmount - 300000000) * 0.0012;
+            else if (baseAmount < 1000000000) taxFee = 940000 + (baseAmount - 500000000) * 0.0010;
+            else if (baseAmount < 3000000000) taxFee = 1440000 + (baseAmount - 1000000000) * 0.0006;
+            else if (baseAmount < 5000000000) taxFee = 2640000 + (baseAmount - 3000000000) * 0.0003;
+            else if (baseAmount < 10000000000) {
+                taxFee = 3240000;
+                isTaxNegotiable = true;
+            } else {
+                isTaxNegotiable = true;
+            }
+        }
+        
+        // 만원 미만 단위 절사 (예: 1234567 -> 1230000)
+        taxFee = Math.floor(taxFee / 10000) * 10000;
+
+        if (baseAmount === 0) {
+            document.getElementById('res_tax_fee').innerText = "0원";
+        } else if (isTaxNegotiable) {
+            document.getElementById('res_tax_fee').innerText = taxFee > 0 ? taxFee.toLocaleString() + " 원 + 별도 협의" : "별도 협의";
+        } else {
+            document.getElementById('res_tax_fee').innerText = taxFee.toLocaleString() + " 원";
+        }
+
+        // 5. 연말정산 비용 계산 (인당 20,000원)
+        const yearendFee = employees * 20000;
+        document.getElementById('res_yearend_fee').innerText = yearendFee.toLocaleString() + " 원";
+    }
+</script>
+
+</body>
+</html>
